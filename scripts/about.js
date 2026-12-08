@@ -31,9 +31,7 @@ async function loadGitHub() {
    */
 
   try {
-    const user = await githubRequest(
-      `https://api.github.com/users/${GITHUB_USERNAME}`,
-    );
+    const user = await githubRequest(`https://api.github.com/users/${GITHUB_USERNAME}`);
 
     followersElement.textContent = user.followers ?? 0;
   } catch (error) {
@@ -140,8 +138,7 @@ async function loadGitHub() {
   } catch (error) {
     console.error("GitHub contributors error:", error);
 
-    contributorsElement.textContent =
-      "Contributor information is currently unavailable.";
+    contributorsElement.textContent = "Contributor information is currently unavailable.";
   }
 
   /*
@@ -158,10 +155,7 @@ async function loadGitHub() {
     if (languageEntries.length === 0) {
       languagesElement.textContent = "No language data available.";
     } else {
-      const totalBytes = languageEntries.reduce(
-        (total, [, bytes]) => total + bytes,
-        0,
-      );
+      const totalBytes = languageEntries.reduce((total, [, bytes]) => total + bytes, 0);
 
       languagesElement.innerHTML = languageEntries
         .sort((a, b) => b[1] - a[1])
@@ -187,8 +181,7 @@ async function loadGitHub() {
   } catch (error) {
     console.error("GitHub languages error:", error);
 
-    languagesElement.textContent =
-      "Language information is currently unavailable.";
+    languagesElement.textContent = "Language information is currently unavailable.";
   }
 }
 

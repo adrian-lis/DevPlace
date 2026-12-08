@@ -88,11 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
         settings.theme = saved.theme;
       }
 
-      if (
-        typeof saved.fontScale === "number" &&
-        saved.fontScale >= 0.9 &&
-        saved.fontScale <= 1.2
-      ) {
+      if (typeof saved.fontScale === "number" && saved.fontScale >= 0.9 && saved.fontScale <= 1.2) {
         settings.fontScale = saved.fontScale;
       }
 

@@ -81,29 +81,35 @@
           const remaining = response.headers.get("X-RateLimit-Remaining");
           const result = {
             state: "unknown",
-            reason: remaining === "0" || response.status === 429
-              ? "GitHub API rate limit exceeded"
-              : "GitHub API returned 403 Forbidden",
+            reason:
+              remaining === "0" || response.status === 429
+                ? "GitHub API rate limit exceeded"
+                : "GitHub API returned 403 Forbidden",
           };
           console.warn(`[Dev Place] ${repository}: ${result.reason}`);
           return result;
         }
         if (!response.ok) {
-          const result = { state: "unknown", reason: `GitHub API returned HTTP ${response.status}` };
+          const result = {
+            state: "unknown",
+            reason: `GitHub API returned HTTP ${response.status}`,
+          };
           console.warn(`[Dev Place] ${repository}: ${result.reason}`);
           return result;
         }
 
         const data = await response.json();
-        const result = data && data.full_name
-          ? { state: "ok", reason: "" }
-          : { state: "unknown", reason: "GitHub API response did not contain a repository name" };
+        const result =
+          data && data.full_name
+            ? { state: "ok", reason: "" }
+            : { state: "unknown", reason: "GitHub API response did not contain a repository name" };
         if (result.state !== "unknown") writeCache(repository, result);
         return result;
       } catch (error) {
-        const reason = error && error.name === "AbortError"
-          ? "GitHub API request timed out after three attempts"
-          : "GitHub API request failed after three attempts (network, CORS, or browser extension)";
+        const reason =
+          error && error.name === "AbortError"
+            ? "GitHub API request timed out after three attempts"
+            : "GitHub API request failed after three attempts (network, CORS, or browser extension)";
         console.warn(`[Dev Place] ${repository}: ${reason}`, error);
         return { state: "unknown", reason };
       }
@@ -124,8 +130,11 @@
     element.dataset.state = result.state || "unknown";
     // Keep generic browser/network failures out of the hover tooltip; the status label
     // already communicates that the result could not be verified.
-    if (result.reason && !/network, CORS, or browser extension/i.test(result.reason)
-        && !/timed out after three attempts/i.test(result.reason)) {
+    if (
+      result.reason &&
+      !/network, CORS, or browser extension/i.test(result.reason) &&
+      !/timed out after three attempts/i.test(result.reason)
+    ) {
       element.title = result.reason;
     } else {
       element.removeAttribute("title");
@@ -163,11 +172,13 @@
   }
 
   async function updateRepositoryStatuses(cards) {
-    await Promise.all(cards.map(async (card) => {
-      const status = ensureStatus(card);
-      const result = await getRepositoryStatus(getRepository(card));
-      showStatus(status, result);
-    }));
+    await Promise.all(
+      cards.map(async (card) => {
+        const status = ensureStatus(card);
+        const result = await getRepositoryStatus(getRepository(card));
+        showStatus(status, result);
+      }),
+    );
   }
 
   async function updateProjectDownloads(projectCards) {
@@ -187,46 +198,49 @@
       return;
     }
 
-    await Promise.all(projectCards.map(async (project) => {
-      const repository = getRepository(project).toLowerCase();
-      const matchingCard = Array.from(
-        downloadsDocument.querySelectorAll(".download-card[data-repository]")
-      ).find((item) => getRepository(item).toLowerCase() === repository);
-      const link = matchingCard?.querySelector("a.download-card-link[href][download]");
-      const footer = project.querySelector(".project-card-footer");
-      if (!link || !footer) return;
+    await Promise.all(
+      projectCards.map(async (project) => {
+        const repository = getRepository(project).toLowerCase();
+        const matchingCard = Array.from(
+          downloadsDocument.querySelectorAll(".download-card[data-repository]"),
+        ).find((item) => getRepository(item).toLowerCase() === repository);
+        const link = matchingCard?.querySelector("a.download-card-link[href][download]");
+        const footer = project.querySelector(".project-card-footer");
+        if (!link || !footer) return;
 
-      const fileUrl = new URL(link.getAttribute("href"), downloadsUrl).href;
-      if (await fileExists(fileUrl) !== true) return;
+        const fileUrl = new URL(link.getAttribute("href"), downloadsUrl).href;
+        if ((await fileExists(fileUrl)) !== true) return;
 
-      let button = footer.querySelector(".project-download-link");
-      if (!button) {
-        button = document.createElement("a");
-        button.className = "project-action project-action-primary project-download-link";
-        button.textContent = "Downloads ↓";
-        footer.append(button);
-      }
+        let button = footer.querySelector(".project-download-link");
+        if (!button) {
+          button = document.createElement("a");
+          button.className = "project-action project-action-primary project-download-link";
+          button.textContent = "Downloads ↓";
+          footer.append(button);
+        }
 
-      const title = matchingCard.querySelector(".download-card-title")?.textContent.trim();
-      button.href = `../downloads/?search=${encodeURIComponent(title || "")}`;
-      button.setAttribute("aria-label", `Find ${title || "download"} on the Downloads page`);
-    }));
+        const title = matchingCard.querySelector(".download-card-title")?.textContent.trim();
+        button.href = `../downloads/?search=${encodeURIComponent(title || "")}`;
+        button.setAttribute("aria-label", `Find ${title || "download"} on the Downloads page`);
+      }),
+    );
   }
 
   async function initialize() {
-    const projects = Array.from(document.querySelectorAll(".projects-grid .project-card[data-repository]"));
+    const projects = Array.from(
+      document.querySelectorAll(".projects-grid .project-card[data-repository]"),
+    );
     const downloads = Array.from(document.querySelectorAll(".download-card[data-repository]"));
 
     if (projects.length) {
-      await Promise.all([
-        updateRepositoryStatuses(projects),
-        updateProjectDownloads(projects),
-      ]);
+      await Promise.all([updateRepositoryStatuses(projects), updateProjectDownloads(projects)]);
     }
     if (downloads.length) await updateRepositoryStatuses(downloads);
 
     if (!projects.length && !downloads.length) {
-      console.warn("[Dev Place] No repository cards found. Check data-repository attributes and page markup.");
+      console.warn(
+        "[Dev Place] No repository cards found. Check data-repository attributes and page markup.",
+      );
     }
   }
 
